@@ -286,7 +286,7 @@ function treeScene(final=false){
     const strip=o.set===6||o.set===7;
     const n=button('',()=>{if(final)return;if(suppressOrnamentClick===i){suppressOrnamentClick=null;return;}selectedOrnament=i;render();},'ornament'+(o.set===8?' tree-star':o.set===6?' light-strand':o.set===7?' tinsel-strand':'')+(!final&&selectedOrnament===i?' picked':'')+(o.set===6&&!state.lights?' lights-off':''));
     n.setAttribute('aria-label',catalog.decor[o.set].name);n.append(image(asset('ornaments',o.set),'',o.set<6?'round-bauble':''));
-    const paint=()=>{n.style.left=o.x+'%';n.style.top=o.y+'%';if(strip)n.style.width=decorationWidth(o)+'%';};paint();
+    const paint=()=>{n.style.left=o.x+'%';n.style.top=o.y+'%';if(strip)n.style.width=decorationWidth(o)+'%';else if(o.set<6)paintBaubleSize(n,o);};paint();
     if(!final)n.addEventListener('pointerdown',e=>{
       e.preventDefault();e.stopPropagation();selectedOrnament=i;n.classList.add('picked');n.setPointerCapture(e.pointerId);
       const start={x:e.clientX,y:e.clientY,ox:o.x,oy:o.y};let moved=false;
@@ -323,6 +323,7 @@ function treeScene(final=false){
 function branchHalfWidth(y){return Math.max(3,Math.min(43,(y-2)*.57));}
 function branchPosition(x,y){y=Math.max(6,Math.min(80,y));const width=branchHalfWidth(y);return {x:Math.max(50-width,Math.min(50+width,x)),y};}
 const strandWidth=y=>Math.max(14,Math.min(73,branchHalfWidth(y)*1.72));
+function paintBaubleSize(node,ornament){const scale=Math.max(.35,Math.min(1.4,ornament.scale??1)),outer=Math.max(44,50*scale);node.style.width=outer+'px';node.style.height=outer+'px';node.style.padding=(outer-42*scale)/2+'px';}
 function decorationWidth(o){return strandWidth(o.y)*(o.scale??.85);}
 function moveDecoration(index,x,y){
   const o=state.ornaments[index];if(!o)return;
@@ -364,6 +365,7 @@ function decor(root){
   const remove=button('Devolver adorno seleccionado',()=>returnDecoration(selectedOrnament));remove.disabled=selectedOrnament===null;controls.append(remove);left.append(controls);
   const selected=state.ornaments[selectedOrnament];
   if(selected?.set===8)left.append(button('Colocar la estrella en la punta',()=>{moveDecoration(selectedOrnament,50,5);save();render();},'primary'));
+  if(selected&&selected.set<6){const label=el('label','size-control','Tamaño de la bola');const range=el('input');range.type='range';range.min=35;range.max=140;range.step=5;range.value=Math.round((selected.scale??1)*100);range.setAttribute('aria-label','Tamaño de la bola');const value=el('output','',range.value+' %');range.oninput=()=>{selected.scale=Number(range.value)/100;value.textContent=range.value+' %';const node=left.querySelector('.ornament.picked');if(node)paintBaubleSize(node,selected);save();};label.append(range,value);left.append(label);}
   if(selected&&(selected.set===6||selected.set===7)){const label=el('label','size-control','Tamaño de la tira');const range=el('input');range.type='range';range.min=35;range.max=100;range.value=Math.round((selected.scale??.85)*100);range.setAttribute('aria-label','Tamaño de la tira');range.oninput=()=>{selected.scale=Number(range.value)/100;moveDecoration(selectedOrnament,selected.x,selected.y);const n=left.querySelector('.ornament.picked');if(n){n.style.width=decorationWidth(selected)+'%';n.style.left=selected.x+'%';}save();};label.append(range);left.append(label);}
   left.append(el('p','notice',selected?'Seleccionado: '+catalog.decor[selected.set].name+' · '+money(groupPrice('decor',selected.set)):'Selecciona un adorno o una figura para moverlo o devolverlo.'));
   const grid=el('div','decor-store');
