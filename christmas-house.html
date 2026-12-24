@@ -56,4 +56,6 @@ function renderQuiz(){$('exercise').innerHTML=`<h3>${t().tabs[3]}</h3><p>${t().q
 function speak(s){if(!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=lang==='es'?'es-ES':'en-GB';u.rate=.9;speechSynthesis.speak(u)}
 // Warm the cache once. No hidden scene is shown before its window is opened.
 ['assets/rooms.png','assets/family.png'].forEach(src=>{const im=new Image;im.src=packedAssets[src]});render();
-</script></body></html>
+</script>
+<script id="pack-embed-tools-loader" src="./pack-embed-tools.js?v=1" defer></script>
+</body></html>
