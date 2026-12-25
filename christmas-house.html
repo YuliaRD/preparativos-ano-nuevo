@@ -58,4 +58,49 @@ function speak(s){if(!('speechSynthesis'in window))return;speechSynthesis.cancel
 ['assets/rooms.png','assets/family.png'].forEach(src=>{const im=new Image;im.src=packedAssets[src]});render();
 </script>
 <script id="pack-embed-tools-loader" src="./pack-embed-tools.js?v=1" defer></script>
+<script>
+(function(){
+'use strict';
+const ui={es:{remaining:'Expresiones disponibles',returnWord:'Devolver',bankHelp:'Elige una expresión y colócala. Para cambiarla, pulsa «Devolver» o arrástrala de nuevo a esta lista.',emptyBank:'Ya has colocado todas las expresiones.',returnHint:'Devolver esta expresión a la lista',preview:'Imagen de referencia',hide:'Ocultar imagen',copy:'Copiar mi respuesta para el profe',copied:'Respuesta copiada. Pégala en el chat con tu profe para enviársela.',manual:'Selecciona tu respuesta y pulsa Ctrl + C (en Mac, ⌘ + C). Después pégala en el chat con tu profe.',empty:'Escribe tu historia antes de copiarla.',privacy:'Tu profe no recibe tu texto automáticamente. Se guarda solo en este dispositivo. Para compartirlo, cópialo y envíalo por el chat que usáis para las clases.',storyTitle:'Una casa llena de historias · Mi historia'},en:{remaining:'Phrases left',returnWord:'Return',bankHelp:'Choose a phrase and place it. To change it, tap “Return” or drag it back to this list.',emptyBank:'You have placed all the phrases.',returnHint:'Return this phrase to the list',preview:'Reference picture',hide:'Hide picture',copy:'Copy my answer for my teacher',copied:'Answer copied. Paste it into your chat with your teacher to send it.',manual:'Select your answer and press Ctrl + C (on Mac, ⌘ + C). Then paste it into your chat with your teacher.',empty:'Write your story before copying it.',privacy:'Your teacher does not receive your writing automatically. It is saved only on this device. To share it, copy it and send it through the chat you use for lessons.',storyTitle:'A house full of stories · My story'}};
+const style=document.createElement('style');style.textContent='.bank-area{padding:14px;border:1px dashed #ba9d79;border-radius:14px;background:#f5efdf;margin:16px 0}.bank-area .chips{margin:8px 0}.bank-count{font-weight:600;margin:0}.bank-help{font-size:14px;margin:6px 0;color:#58665d}.return-word{font-size:13px;padding:5px 9px;margin:3px;vertical-align:middle}.drop[draggable=true]{cursor:grab}.story-scene-preview{margin:16px auto;max-width:520px}.story-scene-preview.wide{max-width:900px}.story-scene-preview .thumb{width:100%;margin-top:12px}.story-copy-status{min-height:26px}.story-choice.active{background:#963c4e;color:white}.bank-area.drag-over{outline:3px solid #ba9d79}';document.head.appendChild(style);
+bindBank=function(kind){
+const data=kind==='match'?matchAnswers:gapAnswers,root=$('exercise'),bank=root.querySelector('.chips'),key=i=>lang+'-'+i,labels=i=>kind==='match'?rooms[i].action[lidx()]:gapTasks[lang][i][1];
+if(!bank)return;
+const area=document.createElement('div');area.className='bank-area';bank.before(area);area.innerHTML='<p class="bank-count" role="status" aria-live="polite"></p><p class="bank-help"></p>';area.append(bank);
+area.querySelector('.bank-help').textContent=ui[lang].bankHelp;
+const used=i=>Array.from({length:7},(_,j)=>data[key(j)]).includes(i);
+const payload=i=>JSON.stringify({word:i,kind,language:lang});
+function parse(s){try{const p=JSON.parse(s);if(typeof p==='number')return p;if(p.kind!==kind||p.language!==lang)return -1;return p.word}catch{return -1}}
+function clearFeedback(){root.querySelectorAll('.feedback').forEach(p=>p.textContent='');root.querySelectorAll('[data-drop]').forEach(b=>b.classList.remove('correct','incorrect'))}
+function sync(){
+let left=0;root.querySelectorAll('[data-word]').forEach(b=>{const i=+b.dataset.word;b.hidden=used(i);b.classList.toggle('active',selected===String(i));b.setAttribute('aria-pressed',selected===String(i)?'true':'false');if(!b.hidden)left++});
+area.querySelector('.bank-count').textContent=ui[lang].remaining+': '+left+' / 7'+(left===0?' · '+ui[lang].emptyBank:'');
+root.querySelectorAll('[data-drop]').forEach(b=>{const i=+b.dataset.drop,v=data[key(i)],filled=v!==undefined;b.textContent=filled?labels(v):t().place;b.draggable=filled;b.setAttribute('aria-label',filled?labels(v)+'. '+ui[lang].returnHint:t().place);const ret=root.querySelector('[data-return="'+i+'"]');if(ret)ret.hidden=!filled});
+}
+function removeWord(i){delete data[key(i)];selected='';clearFeedback();sync()}
+function placeWord(v,i){if(!Number.isInteger(v)||v<0||v>6)return;for(let j=0;j<7;j++)if(data[key(j)]===v)delete data[key(j)];data[key(i)]=v;selected='';clearFeedback();sync()}
+root.querySelectorAll('[data-word]').forEach(b=>{b.onclick=()=>{selected=selected===b.dataset.word?'':b.dataset.word;sync()};b.ondragstart=e=>{e.dataTransfer.setData('text/plain',payload(+b.dataset.word));e.dataTransfer.effectAllowed='move'}});
+root.querySelectorAll('[data-drop]').forEach(b=>{const i=+b.dataset.drop;const ret=document.createElement('button');ret.type='button';ret.className='return-word';ret.dataset.return=i;ret.textContent=ui[lang].returnWord;ret.setAttribute('aria-label',ui[lang].returnHint+' '+(i+1));ret.onclick=()=>removeWord(i);b.after(ret);
+b.onclick=()=>{if(selected!=='')placeWord(+selected,i);else if(data[key(i)]!==undefined)removeWord(i)};
+b.ondragstart=e=>{if(data[key(i)]===undefined){e.preventDefault();return}e.dataTransfer.setData('text/plain',payload(data[key(i)]));e.dataTransfer.effectAllowed='move'};
+b.ondragover=e=>{e.preventDefault();e.dataTransfer.dropEffect='move'};b.ondrop=e=>{e.preventDefault();e.stopPropagation();placeWord(parse(e.dataTransfer.getData('text/plain')),i)};
+});
+area.ondragover=e=>{e.preventDefault();area.classList.add('drag-over')};area.ondragleave=()=>area.classList.remove('drag-over');area.ondrop=e=>{e.preventDefault();area.classList.remove('drag-over');const v=parse(e.dataTransfer.getData('text/plain'));if(!Number.isInteger(v)||v<0||v>6)return;for(let i=0;i<7;i++)if(data[key(i)]===v)delete data[key(i)];selected='';clearFeedback();sync()};
+selected='';sync();
+};
+bindLook=function(){
+const root=$('exercise'),story=$('story');if(!story)return;
+const preview=document.createElement('section');preview.className='story-scene-preview';preview.id='story-scene-preview';preview.hidden=true;story.before(preview);
+root.querySelectorAll('[data-look]').forEach(b=>{b.classList.add('story-choice');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','story-scene-preview');b.onclick=()=>{
+const i=+b.dataset.look;if(!preview.hidden&&preview.dataset.room===String(i)){preview.hidden=true;b.classList.remove('active');b.setAttribute('aria-expanded','false');return}
+preview.dataset.room=i;preview.classList.toggle('wide',i===6);preview.hidden=false;preview.innerHTML='<div class="mini-label">'+ui[lang].preview+': '+esc(rooms[i].name[lidx()])+'</div>'+thumb(i)+'<button type="button" id="hideStoryScene">'+ui[lang].hide+'</button>';root.querySelectorAll('[data-look]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-expanded',x===b?'true':'false')});$('hideStoryScene').onclick=()=>{preview.hidden=true;b.classList.remove('active');b.setAttribute('aria-expanded','false')};
+}});
+const note=story.nextElementSibling;if(note&&note.classList.contains('subtle'))note.textContent=ui[lang].privacy;
+const actions=document.createElement('div');actions.className='exercise-actions';const copy=document.createElement('button');copy.type='button';copy.className='primary';copy.id='copyStory';copy.textContent=ui[lang].copy;actions.append(copy);note.after(actions);const status=document.createElement('p');status.className='story-copy-status';status.id='storyCopyStatus';status.setAttribute('role','status');actions.after(status);
+copy.onclick=async()=>{const value=story.value.trim();if(!value){status.textContent=ui[lang].empty;story.focus();return}let ok=false;const answer=ui[lang].storyTitle+'\n\n'+value;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(answer);ok=true}}catch{}
+if(!ok){const temp=document.createElement('textarea');temp.value=answer;temp.setAttribute('readonly','');temp.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:.01';document.body.append(temp);temp.focus();temp.select();try{ok=document.execCommand('copy')}catch{}temp.remove()}
+status.textContent=ui[lang][ok?'copied':'manual'];if(!ok){story.focus();story.select()}};
+};
+})();
+</script>
 </body></html>
