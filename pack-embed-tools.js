@@ -56,3 +56,20 @@
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
 })();
+
+(function(){
+'use strict';
+function mountQuestLanguages(){
+var name=location.pathname.split('/').pop();
+if(name!==''&&name!=='index.html'&&name!=='english.html')return;
+if(document.getElementById('quest-language-switch'))return;
+var en=name==='english.html';
+var host=document.createElement('div');host.id='quest-language-switch';host.style.cssText='display:block;position:relative;width:100%;clear:both;z-index:10;';
+var root=host.attachShadow({mode:'open'});
+var esUrl=new URL('index.html?v=22',location.href).href;
+var enUrl=new URL('english.html?v=22',location.href).href;
+root.innerHTML='<style>:host{font:16px/1.5 system-ui,sans-serif;color:#263f4b}*{box-sizing:border-box}.bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:14px 18px;background:#fff7e9;border-bottom:1px solid #d6c3a3}.label{font-weight:600}a{display:inline-block;text-decoration:none;padding:9px 18px;border:1px solid #a34a62;border-radius:12px;color:#8b2f49;background:#fffdfa;font-weight:600}a[aria-current]{background:#8b2f49;color:#fff}a:hover{background:#eee0cb;color:#57273a}a:focus-visible{outline:3px solid #bc892e;outline-offset:3px}@media(max-width:500px){.bar{gap:8px;padding:12px}.label{width:100%;text-align:center}a{padding:9px 16px}}</style><nav class="bar" aria-label="Язык урока / Lesson language"><span class="label">Язык урока / Lesson language</span><a href="'+esUrl+'" lang="es" '+(!en?'aria-current="page"':'')+'>Español</a><a href="'+enUrl+'" lang="en" '+(en?'aria-current="page"':'')+'>English</a></nav>';
+document.body.insertBefore(host,document.body.firstChild);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountQuestLanguages,{once:true});else mountQuestLanguages();
+})();
