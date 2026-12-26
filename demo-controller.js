@@ -13,8 +13,8 @@ function common(DEMO_GAME,DEMO_LANG){
 window.DEMO_GAME=DEMO_GAME;window.DEMO_LANG=DEMO_LANG;
 const key='yulia-pack-demo-v1-'+DEMO_GAME;
 window.demoCount=function(){try{return Math.max(0,Math.min(2,Number(localStorage.getItem(key))||0))}catch{return window.__demoCount||0}};
-window.demoEnd=function(){parent.postMessage({type:'pack-demo-limit',game:DEMO_GAME},location.origin)};
-window.demoNotify=function(){parent.postMessage({type:'pack-demo-count',game:DEMO_GAME,count:demoCount()},location.origin)};
+window.demoEnd=function(){parent.postMessage({type:'pack-demo-limit',game:DEMO_GAME},parent.location.origin)};
+window.demoNotify=function(){parent.postMessage({type:'pack-demo-count',game:DEMO_GAME,count:demoCount()},parent.location.origin)};
 window.demoTake=function(){if(demoCount()>=2){demoEnd();return false}window.__demoCount=demoCount()+1;try{localStorage.setItem(key,String(window.__demoCount))}catch{}demoNotify();return true};
 const style=document.createElement('style');style.textContent='footer{display:none!important}.demo-tag{background:#762d40;color:#fff8ee;padding:10px 18px;font:15px system-ui;text-align:center}';document.head.append(style);
 const tag=document.createElement('div');tag.className='demo-tag';tag.textContent=DEMO_LANG==='es'?'Versión de prueba · 2 ejemplos disponibles':'Demo version · 2 examples available';document.body.prepend(tag);demoNotify();
