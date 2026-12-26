@@ -42,7 +42,7 @@ renderPractice=demoEnd;$('practiceBtn').onclick=demoEnd;$('roomPractice').onclic
 },
 globe:function(){
 const original=draw;draw=function(){if(state.stage==='snow')return;if(!demoTake())return;state.queue=[demoCount()===1?2:9];original()};
-next=function(){if(demoCount()>=2){demoEnd();return}state.current=null;state.stage='idle';save();render()};homework=demoEnd;
+next=function(){if(demoCount()>=2){demoEnd();return}state.current=null;state.stage='idle';state.queue=[9];save();render()};homework=function(){mode='game';game();demoEnd()};
 state.queue=[2,9];render();
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&/Empezar de nuevo|Start again|Start over|Restart/.test(b.textContent)){e.preventDefault();e.stopImmediatePropagation();demoEnd()}},true);
 }
