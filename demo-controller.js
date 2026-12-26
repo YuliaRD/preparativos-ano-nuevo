@@ -22,8 +22,7 @@ const tag=document.createElement('div');tag.className='demo-tag';tag.textContent
 const hooks={
 polaroid:function(){
 state.lang=DEMO_LANG;
-const original=takePhoto;
-takePhoto=function(){if(['printing','developing'].includes(stage))return;if(!demoTake())return;const oldSeen=state.seen.filter(i=>i<2),random=Math.random;Math.random=()=>0;state.seen=[...Array(scenes.length).keys()].filter(i=>i>1||oldSeen.includes(i));try{original()}finally{Math.random=random;state.seen=state.seen.filter(i=>i<2);save()}};
+takePhoto=function(){if(['printing','developing'].includes(stage))return;if(!demoTake())return;state.current=demoCount()-1;if(!state.seen.includes(state.current))state.seen.push(state.current);state.step=0;stage='printing';started=Date.now();save();render();timer=setInterval(()=>{const elapsed=Date.now()-started;if(elapsed>=1100&&stage==='printing'){stage='developing';render()}const frame=$('photo-window');if(frame)frame.style.setProperty('--p',String(progress()));if(elapsed>=5600){resetAnimation();stage='ready';render()}},60)};
 openPhoto=(function(fn){return function(i){if(i>1){demoEnd();return}fn(i)}})(openPhoto);
 newRound=demoEnd;
 album=(function(fn){return function(root){fn(root);root.querySelectorAll('.album-card').forEach((b,i)=>{if(i>1){b.disabled=false;b.onclick=demoEnd;const p=b.querySelector('.album-placeholder');if(p)p.textContent='🔒'}})}})(album);
